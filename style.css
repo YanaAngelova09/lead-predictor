@@ -1,0 +1,12 @@
+/* LeadPredictor styles - the final visual design will be added in a later stage. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
