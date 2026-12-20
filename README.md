@@ -9,7 +9,7 @@ It is built with vanilla HTML5, CSS3, and JavaScript only: no frameworks, build 
 - **Settings:** language (English, Bulgarian), currency (USD, EUR, BGN), campaign start and end dates, total revenue, and average order value.
 - **Statistics cards:** Prospects, Leads, and Customers with whole-person counts, percentages, and progress bars.
 - **Response rate sliders:** Lead Response Rate and Prospect Response Rate (0–100%, two decimals).
-- **Interactive chart:** cumulative results per month as horizontal bars, with a color legend, an axis that adapts to the values, and a tooltip on hover or tap.
+- **Interactive chart:** cumulative results per month as horizontal bars, with an axis that adapts to the values and a tooltip on hover or tap.
 - **Responsive:** a proportional desktop layout, and stacked tablet and mobile layouts with touch-friendly controls and no horizontal scrolling.
 
 ## Calculations
