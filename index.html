@@ -8,51 +8,226 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="app-header">
-    <h1>LeadPredictor</h1>
-    <p>Sales and marketing campaign calculator</p>
-  </header>
+  <div class="app">
+    <div class="left-column">
+      <header class="brand">
+        <svg class="brand-logo" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#99a1b2"/>
+              <stop offset="1" stop-color="#778094"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="8" fill="url(#logo-bg)"/>
+          <path d="M6.5 9.5h23a1 1 0 0 1 .75 1.66L22 19.6v8.1a1 1 0 0 1-1.45.9l-4.4-2.2a1 1 0 0 1-.55-.9v-5.9L5.75 11.16A1 1 0 0 1 6.5 9.5z" fill="#2c3447"/>
+        </svg>
+        <h1 class="brand-title"><span class="brand-lead">Lead</span><span class="brand-predictor">Predictor</span></h1>
+        <p class="visually-hidden">Sales and marketing campaign calculator</p>
+      </header>
 
-  <div class="app-layout">
-    <aside id="settings-sidebar" class="settings-sidebar" aria-label="Campaign settings">
-      <h2>Settings</h2>
-      <!-- Placeholder: campaign settings inputs will be added here -->
-    </aside>
-
-    <main class="app-main">
-      <section id="chart-area" class="chart-area" aria-label="Campaign chart">
-        <h2>Chart</h2>
-        <!-- Placeholder: chart will be rendered here -->
-      </section>
-
-      <section id="statistics" class="statistics" aria-label="Campaign statistics">
-        <h2>Statistics</h2>
-        <div class="stats-cards">
-          <article class="stat-card" id="stat-card-1">
-            <h3>Statistic 1</h3>
-            <p class="stat-value">&mdash;</p>
-          </article>
-          <article class="stat-card" id="stat-card-2">
-            <h3>Statistic 2</h3>
-            <p class="stat-value">&mdash;</p>
-          </article>
-          <article class="stat-card" id="stat-card-3">
-            <h3>Statistic 3</h3>
-            <p class="stat-value">&mdash;</p>
-          </article>
+      <aside id="settings-sidebar" class="sidebar" aria-label="Campaign settings">
+        <div class="field">
+          <label for="language">Language</label>
+          <div class="control select-control">
+            <svg class="flag" viewBox="0 0 20 14" aria-hidden="true">
+              <rect width="20" height="14" rx="1.5" fill="#f4f4f6"/>
+              <g fill="#c8475a">
+                <rect y="0" width="20" height="1.6"/>
+                <rect y="3.2" width="20" height="1.6"/>
+                <rect y="6.4" width="20" height="1.6"/>
+                <rect y="9.6" width="20" height="1.6"/>
+                <rect y="12.4" width="20" height="1.6"/>
+              </g>
+              <rect width="9" height="7.8" fill="#4a5a9c"/>
+            </svg>
+            <select id="language" class="has-flag">
+              <option value="en" selected>English</option>
+              <option value="bg">Български</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 12 16" aria-hidden="true"><path d="M2.5 6 6 2.5 9.5 6M2.5 10 6 13.5 9.5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
         </div>
+
+        <div class="field">
+          <label for="currency">Currency</label>
+          <div class="control select-control">
+            <select id="currency">
+              <option value="USD" selected>$ US Dollar</option>
+              <option value="EUR">€ Euro</option>
+              <option value="BGN">лв Bulgarian Lev</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 12 16" aria-hidden="true"><path d="M2.5 6 6 2.5 9.5 6M2.5 10 6 13.5 9.5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="campaign-start">Campaign Start</label>
+          <div class="control date-control">
+            <input type="text" id="campaign-start" value="08-May-2026">
+            <svg class="calendar" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12" stroke="currentColor" stroke-width="1.5"/><path d="M5 1.5v2.5M11 1.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="campaign-end">Campaign End</label>
+          <div class="control date-control">
+            <input type="text" id="campaign-end" value="04-Nov-2026">
+            <svg class="calendar" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12" stroke="currentColor" stroke-width="1.5"/><path d="M5 1.5v2.5M11 1.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="total-revenue">Total Revenue</label>
+          <div class="control prefix-control">
+            <span class="prefix">$</span>
+            <input type="number" id="total-revenue" value="10000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="avg-order-value">Avg. Order Value</label>
+          <div class="control prefix-control">
+            <span class="prefix">$</span>
+            <input type="number" id="avg-order-value" value="1000">
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <main class="main-column">
+      <section id="overview" class="panel overview" aria-label="Campaign overview">
+        <div id="chart-area" class="chart-area">
+          <svg class="chart" role="img" aria-label="Horizontal bar chart of people per month">
+            <g class="chart-grid">
+              <line x1="5.926%" y1="3.659%" x2="5.926%" y2="89.512%"/>
+              <line x1="20.593%" y1="3.659%" x2="20.593%" y2="89.512%"/>
+              <line x1="35.259%" y1="3.659%" x2="35.259%" y2="89.512%"/>
+              <line x1="49.926%" y1="3.659%" x2="49.926%" y2="89.512%"/>
+              <line x1="64.593%" y1="3.659%" x2="64.593%" y2="89.512%"/>
+              <line x1="79.259%" y1="3.659%" x2="79.259%" y2="89.512%"/>
+              <line x1="93.926%" y1="3.659%" x2="93.926%" y2="89.512%"/>
+              <line x1="5.926%" y1="11.585%" x2="97.778%" y2="11.585%"/>
+              <line x1="5.926%" y1="25.854%" x2="97.778%" y2="25.854%"/>
+              <line x1="5.926%" y1="40.122%" x2="97.778%" y2="40.122%"/>
+              <line x1="5.926%" y1="54.390%" x2="97.778%" y2="54.390%"/>
+              <line x1="5.926%" y1="68.780%" x2="97.778%" y2="68.780%"/>
+              <line x1="5.926%" y1="83.049%" x2="97.778%" y2="83.049%"/>
+            </g>
+
+            <g class="bars-prospects">
+              <rect x="5.926%" y="5.122%" width="15.185%" height="12.927%"/>
+              <rect x="5.926%" y="19.390%" width="30.556%" height="12.927%"/>
+              <rect x="5.926%" y="33.659%" width="45.926%" height="12.927%"/>
+              <rect x="5.926%" y="47.927%" width="61.111%" height="12.927%"/>
+              <rect x="5.926%" y="62.317%" width="76.481%" height="12.927%"/>
+              <rect x="5.926%" y="76.585%" width="91.852%" height="12.927%"/>
+            </g>
+            <g class="bars-leads">
+              <rect x="5.926%" y="5.122%" width="2.963%" height="12.927%"/>
+              <rect x="5.926%" y="19.390%" width="6.111%" height="12.927%"/>
+              <rect x="5.926%" y="33.659%" width="9.259%" height="12.927%"/>
+              <rect x="5.926%" y="47.927%" width="12.222%" height="12.927%"/>
+              <rect x="5.926%" y="62.317%" width="15.185%" height="12.927%"/>
+              <rect x="5.926%" y="76.585%" width="18.333%" height="12.927%"/>
+            </g>
+            <g class="bars-customers">
+              <rect x="5.926%" y="5.122%" width="1.296%" height="12.927%"/>
+              <rect x="5.926%" y="19.390%" width="2.407%" height="12.927%"/>
+              <rect x="5.926%" y="33.659%" width="3.519%" height="12.927%"/>
+              <rect x="5.926%" y="47.927%" width="4.815%" height="12.927%"/>
+              <rect x="5.926%" y="62.317%" width="6.111%" height="12.927%"/>
+              <rect x="5.926%" y="76.585%" width="7.222%" height="12.927%"/>
+            </g>
+
+            <g class="chart-ticks">
+              <line x1="4.815%" y1="11.585%" x2="5.926%" y2="11.585%"/>
+              <line x1="4.815%" y1="25.854%" x2="5.926%" y2="25.854%"/>
+              <line x1="4.815%" y1="40.122%" x2="5.926%" y2="40.122%"/>
+              <line x1="4.815%" y1="54.390%" x2="5.926%" y2="54.390%"/>
+              <line x1="4.815%" y1="68.780%" x2="5.926%" y2="68.780%"/>
+              <line x1="4.815%" y1="83.049%" x2="5.926%" y2="83.049%"/>
+            </g>
+            <g class="chart-labels y-labels" text-anchor="middle">
+              <text x="3.889%" y="12.317%">1</text>
+              <text x="3.889%" y="26.585%">2</text>
+              <text x="3.889%" y="40.854%">3</text>
+              <text x="3.889%" y="55.122%">4</text>
+              <text x="3.889%" y="69.512%">5</text>
+              <text x="3.889%" y="83.780%">6</text>
+            </g>
+            <text class="chart-labels axis-title" x="2.593%" y="46.341%" text-anchor="middle">Months</text>
+            <g class="chart-labels x-labels" text-anchor="middle">
+              <text x="5.926%" y="94.878%">0 people</text>
+              <text x="20.593%" y="94.878%">20 people</text>
+              <text x="35.259%" y="94.878%">40 people</text>
+              <text x="49.926%" y="94.878%">60 people</text>
+              <text x="64.593%" y="94.878%">80 people</text>
+              <text x="79.259%" y="94.878%">100 people</text>
+              <text x="93.926%" y="94.878%">120 people</text>
+            </g>
+          </svg>
+
+          <div class="chart-tooltip">
+            <div>Month #3</div>
+            <div>Prospects: 63</div>
+            <div>Leads: 13</div>
+            <div>Customers: 5</div>
+          </div>
+        </div>
+
+        <section id="statistics" class="statistics" aria-label="Campaign statistics">
+          <article class="stat-card stat-prospects">
+            <header class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3.2l1.5 1.5H13A1.5 1.5 0 0 1 14.5 5.5v6.5A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z" fill="currentColor"/></svg>
+              </span>
+              <h2>Prospects</h2>
+              <span class="stat-percent">100%</span>
+            </header>
+            <p class="stat-value">125</p>
+            <div class="progress" role="progressbar" aria-label="Prospects" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="progress-fill" style="width: 100%"></div></div>
+          </article>
+
+          <article class="stat-card stat-leads">
+            <header class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2.5 14c0-3.2 2.4-5 5.5-5s5.5 1.8 5.5 5z" fill="currentColor"/></svg>
+              </span>
+              <h2>Leads</h2>
+              <span class="stat-percent">20%</span>
+            </header>
+            <p class="stat-value">25</p>
+            <div class="progress" role="progressbar" aria-label="Leads" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><div class="progress-fill" style="width: 20%"></div></div>
+          </article>
+
+          <article class="stat-card stat-customers">
+            <header class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M4 2h8v4.2a4 4 0 0 1-8 0z" fill="currentColor"/><path d="M4 3.5H2c0 2 .8 3.3 2.3 3.6M12 3.5h2c0 2-.8 3.3-2.3 3.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 9.5h2V12h2.5v2h-7v-2H7z" fill="currentColor"/></svg>
+              </span>
+              <h2>Customers</h2>
+              <span class="stat-percent">8%</span>
+            </header>
+            <p class="stat-value">10</p>
+            <div class="progress" role="progressbar" aria-label="Customers" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><div class="progress-fill" style="width: 8%"></div></div>
+          </article>
+        </section>
       </section>
 
-      <section id="response-rate" class="response-rate" aria-label="Response rate controls">
-        <h2>Response Rate</h2>
-        <!-- Placeholder: response rate controls will be added here -->
+      <section id="response-rate" class="panel response-rate" aria-label="Response rate controls">
+        <div class="slider-field">
+          <label for="lead-response-rate">Lead Response Rate</label>
+          <input type="range" id="lead-response-rate" min="0" max="100" step="0.01" value="40.00" style="--value: 40">
+          <output for="lead-response-rate">40.00%</output>
+        </div>
+        <div class="slider-field">
+          <label for="prospect-response-rate">Prospect Response Rate</label>
+          <input type="range" id="prospect-response-rate" min="0" max="100" step="0.01" value="20.00" style="--value: 20">
+          <output for="prospect-response-rate">20.00%</output>
+        </div>
       </section>
     </main>
   </div>
-
-  <footer class="app-footer">
-    <p>LeadPredictor</p>
-  </footer>
 
   <script src="script.js"></script>
 </body>
