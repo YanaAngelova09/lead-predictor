@@ -2,7 +2,7 @@
 
 LeadPredictor is a sales and marketing campaign calculator built with vanilla HTML5, CSS3, and JavaScript. It has no frameworks, build tools, or npm dependencies, and it can be deployed as a static site on Netlify.
 
-> Status: the desktop interface, funnel calculations, and dynamic chart are in place. Language switching, currency switching, date pickers, and mobile responsiveness will be added in later stages.
+> Status: the desktop interface, funnel calculations, dynamic chart, language and currency switching, and campaign dates are in place. Mobile responsiveness will be added in a later stage.
 
 ## Calculations
 
@@ -16,13 +16,20 @@ Formula results are kept unrounded internally and displayed as whole people usin
 
 ## Chart
 
-The bar chart is generated from the calculated results and redraws on every change. It shows cumulative Prospects, Leads, and Customers over six months, each month proportional to the campaign totals (month 6 equals the statistics cards). The horizontal axis, tick labels, and grid lines adapt to the largest value. Hover a bar to see that month's values in a tooltip.
+The bar chart is generated from the calculated results and redraws on every change. It shows cumulative Prospects, Leads, and Customers for each month of the campaign, each month proportional to the campaign totals (the last month equals the statistics cards). The horizontal axis, tick labels, and grid lines adapt to the largest value. Hover a bar to see that month's values in a tooltip.
+
+## Settings
+
+- **Language:** English (default) and Bulgarian. All text, chart labels, and tooltips switch immediately; translations live in `translations.js`.
+- **Currency:** USD (default), EUR, and BGN change the symbol next to Total Revenue and Avg. Order Value. No exchange rates are applied.
+- **Campaign dates:** native date pickers (default 2026-05-08 to 2026-11-04). The campaign length is the number of months between the dates (at least 1), and the chart gets one row per month, so the defaults give six rows. Campaigns longer than 24 months are grouped into equal periods, and the last row is always the final month. An end date before the start date shows a localized message and keeps the previous chart.
 
 ## Project structure
 
 - `index.html` – page structure (settings sidebar, chart, statistics cards, response rate sliders)
 - `style.css` – styles
 - `script.js` – application logic
+- `translations.js` – English and Bulgarian texts
 
 ## Running locally
 

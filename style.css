@@ -128,6 +128,21 @@ body {
   box-shadow: 0 8px 24px rgba(5, 8, 16, 0.25);
 }
 
+.field {
+  position: relative;
+}
+
+.field-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.1875rem 0 0;
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  color: #e58a96;
+}
+
 .field label {
   display: block;
   margin-bottom: 0.6875rem;
@@ -209,12 +224,40 @@ body {
 }
 
 .date-control input {
-  padding: 0 2.5rem 0 0.875rem;
+  padding: 0 0 0 0.875rem;
   font-size: 0.9375rem;
   letter-spacing: 0.0125rem;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+/* The native indicator is invisible but covers the whole field, so a click anywhere opens the picker. */
+.date-control input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Hides any browser-drawn calendar button so only the custom icon is visible. */
+.date-control::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 2.5rem;
+  border-radius: 0 0.5625rem 0.5625rem 0;
+  background: #2a3347;
+  pointer-events: none;
 }
 
 .calendar {
+  z-index: 1;
   position: absolute;
   top: 50%;
   right: 0.8125rem;
@@ -233,7 +276,8 @@ body {
 
 .prefix {
   flex: none;
-  width: 1.0625rem;
+  min-width: 1.0625rem;
+  padding-right: 0.1875rem;
   font-size: 0.9375rem;
   color: var(--text-dim);
 }
