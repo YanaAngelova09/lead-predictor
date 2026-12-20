@@ -1,6 +1,7 @@
-/* LeadPredictor - desktop visual design (static stage).
-   All sizes use rem. The root font size scales with the viewport so the layout
-   keeps the reference proportions (designed at 1234x758, where 1rem = 16px). */
+/* LeadPredictor styles.
+   Desktop (wider than 1100px): all sizes use rem and the root font size scales with the viewport,
+   so the layout keeps the reference proportions (designed at 1234x758, where 1rem = 16px).
+   Tablet and mobile (1100px and below): see the responsive section at the end of this file. */
 
 :root {
   --text: #e3e6ec;
@@ -27,9 +28,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  min-width: 900px;
   font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
   color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background:
     radial-gradient(ellipse 70% 60% at 58% 38%, #222b3e 0%, rgba(34, 43, 62, 0) 100%),
     linear-gradient(160deg, #1b2335 0%, #151c2b 55%, #101523 100%);
@@ -558,4 +560,190 @@ body {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 4px rgba(5, 8, 16, 0.4);
+}
+
+/* Responsive layout: tablet and mobile.
+   The fixed 16px root size is used here and the panels stack vertically. */
+
+@media (max-width: 1100px) {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 0;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  .left-column,
+  .main-column {
+    min-width: 0;
+  }
+
+  .main-column {
+    gap: 1.25rem;
+  }
+
+  .brand {
+    margin: 0 0 1.25rem;
+  }
+
+  .brand-title {
+    font-size: clamp(1.75rem, 9vw, 2.1875rem);
+  }
+
+  /* Settings: one column on phones, two on tablets, three on wide tablets. */
+  .sidebar {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .field-error {
+    position: static;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .field label {
+    font-size: 0.875rem;
+  }
+
+  .control,
+  .select-control {
+    height: 2.75rem;
+  }
+
+  .select-control select {
+    font-size: 1rem;
+  }
+
+  .date-control input,
+  .prefix-control input {
+    font-size: 1rem;
+  }
+
+  .prefix {
+    font-size: 1rem;
+  }
+
+  /* Chart and statistics */
+  .overview {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+    height: auto;
+    padding: 1.25rem;
+  }
+
+  .chart-area {
+    height: max(22rem, calc(var(--rows, 6) * 1.25rem));
+    margin: 0;
+  }
+
+  .chart {
+    touch-action: pan-y;
+  }
+
+  .chart-labels {
+    font-size: 0.6875rem;
+  }
+
+  .x-labels text {
+    font-size: 0.625rem;
+  }
+
+  .chart-tooltip {
+    min-height: 0;
+    padding: 0.375rem 0.5rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .statistics {
+    gap: 0.75rem;
+  }
+
+  .stat-card {
+    flex: none;
+    height: 8rem;
+  }
+
+  /* Response rate sliders */
+  .response-rate {
+    flex: none;
+    height: auto;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .slider-field {
+    flex: none;
+  }
+
+  .slider-field + .slider-field {
+    margin-top: 1.25rem;
+  }
+
+  .slider-field label,
+  .slider-field output {
+    font-size: 0.875rem;
+  }
+
+  .slider-field input[type="range"] {
+    height: 2.75rem;
+    margin-top: 0;
+  }
+
+  .slider-field input[type="range"]::-webkit-slider-runnable-track {
+    margin: 0;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 1100px) {
+  .sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+  .sidebar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1100px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 16.875rem;
+    column-gap: 1.5rem;
+  }
+
+  .chart-area {
+    height: max(26rem, calc(var(--rows, 6) * 1.25rem));
+  }
+}
+
+@media (max-width: 479px) {
+  .app {
+    padding: 0.75rem 0.75rem 1.25rem;
+  }
+
+  .sidebar,
+  .overview,
+  .response-rate {
+    padding: 1rem;
+  }
+
+  .stat-card {
+    padding: 0.875rem;
+  }
 }
