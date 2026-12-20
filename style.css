@@ -162,6 +162,10 @@ body {
   border-color: #5a6684;
 }
 
+.control.is-invalid {
+  border-color: #b4505f;
+}
+
 .select-control {
   height: 2.8125rem;
 }
@@ -401,6 +405,7 @@ body {
   align-items: center;
   margin: 0;
   padding-top: 0.3125rem;
+  overflow: hidden;
   font-size: 2.375rem;
   font-weight: 700;
   line-height: 2.5rem;

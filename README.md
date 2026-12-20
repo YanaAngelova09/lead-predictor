@@ -2,7 +2,17 @@
 
 LeadPredictor is a sales and marketing campaign calculator built with vanilla HTML5, CSS3, and JavaScript. It has no frameworks, build tools, or npm dependencies, and it can be deployed as a static site on Netlify.
 
-> Status: the static desktop interface is in place (sample data only). Calculation logic, chart functionality, language switching, and mobile responsiveness will be added in later stages.
+> Status: the static desktop interface and the funnel calculations are in place. Dynamic chart rendering, language switching, currency switching, and mobile responsiveness will be added in later stages.
+
+## Calculations
+
+Results update immediately when Total Revenue, Avg. Order Value, or either response rate slider changes:
+
+- Customers = Total Revenue / Average Order Value
+- Leads = Customers × 100 / Lead Response Rate
+- Prospects = Leads × 100 / Prospect Response Rate
+
+Formula results are kept unrounded internally and displayed as whole people using `Math.ceil`. Empty, negative, non-numeric, or zero-denominator inputs produce zeros instead of `NaN` or `Infinity`.
 
 ## Project structure
 
