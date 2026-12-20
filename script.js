@@ -1,16 +1,24 @@
 'use strict';
 
-/* LeadPredictor - funnel calculations.
-   Chart rendering, translations and currency switching are added in later stages. */
-
-const DEFAULT_VALUES = Object.freeze({
-  revenue: 10000,
-  averageOrderValue: 1000,
-  leadRate: 40,
-  prospectRate: 20,
-});
+/* LeadPredictor - funnel calculations, campaign dates, chart, language and currency.
+   Translations live in translations.js. */
 
 const PRECISION_DIGITS = 12;
+const AVERAGE_DAYS_PER_MONTH = 30.4375;
+const DATE_LIMITS = Object.freeze({ min: '2000-01-01', max: '2100-12-31' });
+
+// Symbols only: switching currency never converts amounts.
+const CURRENCIES = Object.freeze({
+  USD: { symbol: '$' },
+  EUR: { symbol: '€' },
+  BGN: { symbol: 'лв' },
+});
+
+const state = {
+  language: 'en',
+  currency: 'USD',
+  campaignMonths: 6,
+};
 
 /* ---------- Pure calculation helpers ---------- */
 
@@ -57,35 +65,100 @@ function calculatePercentages({ customers, leads, prospects }) {
   };
 }
 
+/* ---------- Campaign dates ---------- */
+
+// Parses a yyyy-mm-dd value (as produced by date inputs) into a UTC timestamp, or null.
+function parseIsoDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(time) ? null : time;
+}
+
+// Campaign length in whole months (at least 1), e.g. 08-May-2026 to 04-Nov-2026 is 6 months.
+function calculateCampaignMonths(startTime, endTime) {
+  const days = (endTime - startTime) / 86400000;
+  return Math.max(1, Math.round(days / AVERAGE_DAYS_PER_MONTH));
+}
+
+function checkDateLimits(value) {
+  return value < DATE_LIMITS.min || value > DATE_LIMITS.max ? 'errorDateOutOfRange' : null;
+}
+
+// Empty fields are not errors (the user may be typing); they just leave `months` unset.
+function validateCampaignDates(startValue, endValue) {
+  const startTime = parseIsoDate(startValue);
+  const endTime = parseIsoDate(endValue);
+  const startError = startTime === null ? null : checkDateLimits(startValue);
+  let endError = endTime === null ? null : checkDateLimits(endValue);
+
+  if (!startError && !endError && startTime !== null && endTime !== null && endTime < startTime) {
+    endError = 'errorEndBeforeStart';
+  }
+
+  const isValid = !startError && !endError && startTime !== null && endTime !== null;
+  return {
+    startError,
+    endError,
+    months: isValid ? calculateCampaignMonths(startTime, endTime) : null,
+  };
+}
+
 /* ---------- Chart calculations ---------- */
 
-// Chart geometry in percent of the chart size, matching the reference layout.
+// Chart geometry in percent of the chart size, matching the reference layout (six rows).
 const CHART = Object.freeze({
-  months: 6,
   plotLeft: 5.926,
   plotRight: 97.778,
   gridTop: 3.659,
   gridBottom: 89.512,
-  labelY: 94.878,
-  barTops: Object.freeze([5.122, 19.39, 33.659, 47.927, 62.317, 76.585]),
-  barHeight: 12.927,
+  labelX: 3.889,
+  labelOffset: 0.732,
+  tickLength: 1.111,
+  xLabelY: 94.878,
+  rowsTop: 4.4385,
+  rowsHeight: 85.7565,
+  barRatio: 0.9044,
+  minRowSlots: 3,
+  maxRows: 24,
   maxTickCount: 6,
   emptyAxisMax: 10,
 });
 
 const BAR_SERIES = Object.freeze(['prospects', 'leads', 'customers']);
 
-// Cumulative whole-people totals per month, proportional to the campaign totals.
-// The last month uses the full totals, so it always matches the statistics cards.
-function calculateMonthlyTotals(funnel, months = CHART.months) {
-  return Array.from({ length: months }, (_, index) => {
-    const share = (index + 1) / months;
+// Month numbers shown as chart rows. Campaigns longer than CHART.maxRows months are grouped
+// into equal periods; the last row is always the final month.
+function buildChartMonths(totalMonths) {
+  const step = Math.ceil(totalMonths / CHART.maxRows);
+  const rowCount = Math.ceil(totalMonths / step);
+  return Array.from({ length: rowCount }, (_, index) => Math.min((index + 1) * step, totalMonths));
+}
+
+// Cumulative whole-people totals per row, proportional to the campaign totals.
+// The last row uses the full totals, so it always matches the statistics cards.
+function calculateMonthlyTotals(funnel, totalMonths) {
+  return buildChartMonths(totalMonths).map((month) => {
+    const share = month / totalMonths;
     return {
-      month: index + 1,
+      month,
       prospects: toWholePeople(funnel.prospects * share),
       leads: toWholePeople(funnel.leads * share),
       customers: toWholePeople(funnel.customers * share),
     };
+  });
+}
+
+// Vertical position (in percent) of each row. Short campaigns keep the row height of a
+// three-row chart instead of stretching a single bar over the whole chart.
+function calculateRowLayout(rowCount) {
+  const pitch = CHART.rowsHeight / Math.max(rowCount, CHART.minRowSlots);
+  const height = pitch * CHART.barRatio;
+  return Array.from({ length: rowCount }, (_, index) => {
+    const center = CHART.rowsTop + (index + 0.5) * pitch;
+    return { center, top: center - height / 2, height };
   });
 }
 
@@ -116,15 +189,18 @@ function valueToPercent(value, axisMax) {
   return CHART.plotLeft + ratio * (CHART.plotRight - CHART.plotLeft);
 }
 
-/* ---------- Formatting ---------- */
+/* ---------- Translation and formatting ---------- */
+
+const t = (key) => TRANSLATIONS[state.language][key];
+const getLocale = () => t('locale');
 
 // Full digits up to `compactFrom`, then abbreviated (1.25B), then exponential.
 function formatWholeNumber(people, compactFrom = 1e9) {
   if (people < compactFrom) {
-    return people.toLocaleString('en-US');
+    return people.toLocaleString(getLocale());
   }
   if (people < 1e15) {
-    return people.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+    return people.toLocaleString(getLocale(), { notation: 'compact', maximumFractionDigits: 2 });
   }
   return people.toExponential(2);
 }
@@ -134,24 +210,28 @@ function formatPeople(value) {
 }
 
 function formatAxisLabel(value) {
-  return value === 1 ? '1 person' : `${formatWholeNumber(value, 1e6)} people`;
+  const unit = value === 1 ? t('peopleSingular') : t('peoplePlural');
+  return `${formatWholeNumber(value, 1e6)} ${unit}`;
 }
 
 function formatPercent(value) {
-  return `${Number(value.toFixed(2))}%`;
+  return `${value.toLocaleString(getLocale(), { maximumFractionDigits: 2 })}%`;
 }
 
 function formatRate(value) {
-  return `${value.toFixed(2)}%`;
+  const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `${value.toLocaleString(getLocale(), digits)}%`;
 }
 
-function clampPercent(value) {
-  return Math.min(100, Math.max(0, value));
-}
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-/* ---------- DOM ---------- */
+/* ---------- DOM references ---------- */
 
 const elements = {
+  language: document.getElementById('language'),
+  currency: document.getElementById('currency'),
+  campaignStart: document.getElementById('campaign-start'),
+  campaignEnd: document.getElementById('campaign-end'),
   revenue: document.getElementById('total-revenue'),
   averageOrderValue: document.getElementById('avg-order-value'),
   leadRate: document.getElementById('lead-response-rate'),
@@ -163,6 +243,22 @@ const statCards = {
   leads: document.querySelector('.stat-leads'),
   customers: document.querySelector('.stat-customers'),
 };
+
+const chart = {
+  svg: document.querySelector('.chart'),
+  area: document.getElementById('chart-area'),
+  gridY: document.getElementById('chart-grid-y'),
+  gridX: document.getElementById('chart-grid-x'),
+  bars: document.getElementById('chart-bars'),
+  ticks: document.getElementById('chart-ticks'),
+  yLabels: document.getElementById('chart-y-labels'),
+  xLabels: document.getElementById('chart-x-labels'),
+  tooltip: document.getElementById('chart-tooltip'),
+  months: [],
+  activeMonth: null,
+};
+
+/* ---------- Inputs ---------- */
 
 function readInputs() {
   return {
@@ -184,8 +280,10 @@ function validateInputs({ revenue, averageOrderValue }) {
   setInvalid(elements.averageOrderValue, averageOrderValue !== null && averageOrderValue <= 0);
 }
 
+/* ---------- Statistics ---------- */
+
 function renderStatCard(card, people, percent) {
-  const width = clampPercent(percent);
+  const width = clamp(percent, 0, 100);
   card.querySelector('.stat-value').textContent = formatPeople(people);
   card.querySelector('.stat-percent').textContent = formatPercent(percent);
   card.querySelector('.progress-fill').style.width = `${width}%`;
@@ -205,20 +303,46 @@ function renderSlider(slider) {
   slider.parentElement.querySelector('output').textContent = formatRate(value);
 }
 
+/* ---------- Campaign dates ---------- */
+
+function renderDateError(input, errorKey) {
+  const message = document.getElementById(`${input.id}-error`);
+  message.textContent = errorKey ? t(errorKey) : '';
+  message.hidden = !errorKey;
+  setInvalid(input, Boolean(errorKey));
+}
+
+// Applies the selected dates. An invalid or incomplete range keeps the last valid duration.
+function applyCampaignDates() {
+  const start = elements.campaignStart;
+  const end = elements.campaignEnd;
+  const result = validateCampaignDates(start.value, end.value);
+
+  // The pickers disable dates that would create an invalid range.
+  end.min = start.value && !checkDateLimits(start.value) ? start.value : DATE_LIMITS.min;
+  start.max = end.value && !checkDateLimits(end.value) ? end.value : DATE_LIMITS.max;
+
+  renderDateError(start, result.startError);
+  renderDateError(end, result.endError);
+  if (result.months !== null) {
+    state.campaignMonths = result.months;
+  }
+}
+
+function openDatePicker(input) {
+  if (typeof input.showPicker !== 'function') {
+    return;
+  }
+  try {
+    input.showPicker();
+  } catch (error) {
+    // The browser refused to open the picker (for example without a user gesture); typing still works.
+  }
+}
+
 /* ---------- Chart rendering ---------- */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-const chart = {
-  svg: document.querySelector('.chart'),
-  area: document.getElementById('chart-area'),
-  grid: document.getElementById('chart-grid-x'),
-  bars: document.getElementById('chart-bars'),
-  labels: document.getElementById('chart-x-labels'),
-  tooltip: document.getElementById('chart-tooltip'),
-  months: [],
-  activeMonth: null,
-};
 
 function createSvgElement(name, attributes) {
   const element = document.createElementNS(SVG_NS, name);
@@ -240,16 +364,48 @@ function renderAxis(scale) {
       y1: percentage(CHART.gridTop),
       y2: percentage(CHART.gridBottom),
     }));
-    const label = createSvgElement('text', { x, y: percentage(CHART.labelY) });
+    const label = createSvgElement('text', { x, y: percentage(CHART.xLabelY) });
     label.textContent = formatAxisLabel(tick);
     labels.push(label);
   });
 
-  chart.grid.replaceChildren(...gridLines);
-  chart.labels.replaceChildren(...labels);
+  chart.gridX.replaceChildren(...gridLines);
+  chart.xLabels.replaceChildren(...labels);
 }
 
-function renderBars(months, scale) {
+function renderRowGuides(months, layout) {
+  const gridLines = [];
+  const ticks = [];
+  const labels = [];
+
+  months.forEach(({ month }, index) => {
+    const y = percentage(layout[index].center);
+    gridLines.push(createSvgElement('line', {
+      x1: percentage(CHART.plotLeft),
+      x2: percentage(CHART.plotRight),
+      y1: y,
+      y2: y,
+    }));
+    ticks.push(createSvgElement('line', {
+      x1: percentage(CHART.plotLeft - CHART.tickLength),
+      x2: percentage(CHART.plotLeft),
+      y1: y,
+      y2: y,
+    }));
+    const label = createSvgElement('text', {
+      x: percentage(CHART.labelX),
+      y: percentage(layout[index].center + CHART.labelOffset),
+    });
+    label.textContent = String(month);
+    labels.push(label);
+  });
+
+  chart.gridY.replaceChildren(...gridLines);
+  chart.ticks.replaceChildren(...ticks);
+  chart.yLabels.replaceChildren(...labels);
+}
+
+function renderBars(months, layout, scale) {
   const plotWidth = CHART.plotRight - CHART.plotLeft;
 
   const groups = months.map((monthTotals, index) => {
@@ -259,9 +415,9 @@ function renderBars(months, scale) {
       group.append(createSvgElement('rect', {
         class: `bar-${series}`,
         x: percentage(CHART.plotLeft),
-        y: percentage(CHART.barTops[index]),
+        y: percentage(layout[index].top),
         width: percentage(width),
-        height: percentage(CHART.barHeight),
+        height: percentage(layout[index].height),
       }));
     });
     return group;
@@ -271,28 +427,28 @@ function renderBars(months, scale) {
 }
 
 function renderChart(funnel) {
-  const months = calculateMonthlyTotals(funnel);
+  const months = calculateMonthlyTotals(funnel, state.campaignMonths);
+  const layout = calculateRowLayout(months.length);
   const last = months[months.length - 1];
   const scale = calculateAxisScale(Math.max(last.prospects, last.leads, last.customers));
 
   chart.months = months;
   hideTooltip();
   renderAxis(scale);
-  renderBars(months, scale);
+  renderRowGuides(months, layout);
+  renderBars(months, layout, scale);
 }
 
 /* ---------- Chart tooltip ---------- */
 
 const TOOLTIP_OFFSET = 12;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
 function fillTooltip(monthTotals) {
   const lines = [
-    `Month #${monthTotals.month}`,
-    `Prospects: ${formatWholeNumber(monthTotals.prospects)}`,
-    `Leads: ${formatWholeNumber(monthTotals.leads)}`,
-    `Customers: ${formatWholeNumber(monthTotals.customers)}`,
+    `${t('month')} #${monthTotals.month}`,
+    `${t('prospects')}: ${formatWholeNumber(monthTotals.prospects)}`,
+    `${t('leads')}: ${formatWholeNumber(monthTotals.leads)}`,
+    `${t('customers')}: ${formatWholeNumber(monthTotals.customers)}`,
   ];
   chart.tooltip.replaceChildren(...lines.map((text) => {
     const line = document.createElement('div');
@@ -336,18 +492,63 @@ function handleChartPointer(event) {
   const month = Number(bar.dataset.month);
   if (month !== chart.activeMonth) {
     chart.activeMonth = month;
-    fillTooltip(chart.months[month - 1]);
+    fillTooltip(chart.months.find((row) => row.month === month));
     chart.tooltip.hidden = false;
   }
   positionTooltip(event);
 }
 
+/* ---------- Language and currency ---------- */
+
+function renderLanguage() {
+  document.documentElement.lang = state.language;
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+  });
+  document.querySelectorAll('[data-flag]').forEach((flag) => {
+    if (flag.dataset.flag === state.language) {
+      flag.removeAttribute('display');
+    } else {
+      flag.setAttribute('display', 'none');
+    }
+  });
+}
+
+function renderCurrency() {
+  document.querySelectorAll('[data-currency-symbol]').forEach((element) => {
+    element.textContent = CURRENCIES[state.currency].symbol;
+  });
+}
+
+/* ---------- Application ---------- */
+
+// Recalculates and redraws everything that depends on the inputs.
 function update() {
   const inputs = readInputs();
   validateInputs(inputs);
+  applyCampaignDates();
   const funnel = calculateFunnel(inputs);
   renderStats(funnel);
   renderChart(funnel);
+}
+
+function handleLanguageChange() {
+  if (Object.hasOwn(TRANSLATIONS, elements.language.value)) {
+    state.language = elements.language.value;
+  }
+  renderLanguage();
+  [elements.leadRate, elements.prospectRate].forEach(renderSlider);
+  update();
+}
+
+function handleCurrencyChange() {
+  if (Object.hasOwn(CURRENCIES, elements.currency.value)) {
+    state.currency = elements.currency.value;
+  }
+  renderCurrency();
 }
 
 function init() {
@@ -356,17 +557,27 @@ function init() {
       renderSlider(slider);
       update();
     });
-    renderSlider(slider);
   });
 
   [elements.revenue, elements.averageOrderValue].forEach((input) => {
     input.addEventListener('input', update);
   });
 
+  [elements.campaignStart, elements.campaignEnd].forEach((input) => {
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    input.addEventListener('click', () => openDatePicker(input));
+  });
+
+  elements.language.addEventListener('change', handleLanguageChange);
+  elements.currency.addEventListener('change', handleCurrencyChange);
   chart.svg.addEventListener('mousemove', handleChartPointer);
   chart.svg.addEventListener('mouseleave', hideTooltip);
 
-  update();
+  elements.language.value = state.language;
+  elements.currency.value = state.currency;
+  renderCurrency();
+  handleLanguageChange();
 }
 
 document.addEventListener('DOMContentLoaded', init);
