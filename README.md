@@ -2,11 +2,11 @@
 
 LeadPredictor is a sales and marketing campaign calculator built with vanilla HTML5, CSS3, and JavaScript. It has no frameworks, build tools, or npm dependencies, and it can be deployed as a static site on Netlify.
 
-> Status: initial project structure only. The visual design, calculation logic, and chart will be added in later stages.
+> Status: the static desktop interface is in place (sample data only). Calculation logic, chart functionality, language switching, and mobile responsiveness will be added in later stages.
 
 ## Project structure
 
-- `index.html` – page structure (settings sidebar, chart area, statistics cards, response rate controls)
+- `index.html` – page structure (settings sidebar, chart, statistics cards, response rate sliders)
 - `style.css` – styles
 - `script.js` – application logic
 
