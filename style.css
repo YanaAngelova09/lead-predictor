@@ -281,15 +281,15 @@ body {
   stroke-width: 1;
 }
 
-.bars-prospects rect {
+.bar-prospects {
   fill: #687181;
 }
 
-.bars-leads rect {
+.bar-leads {
   fill: #8a92a2;
 }
 
-.bars-customers rect {
+.bar-customers {
   fill: #b9bfcc;
 }
 
@@ -316,11 +316,13 @@ body {
 
 .chart-tooltip {
   position: absolute;
-  top: 31.83%;
-  left: 30.09%;
-  width: 5.5rem;
-  height: 4.3125rem;
-  padding: 0.3125rem 0.25rem 0 0.3125rem;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  min-width: 5.5rem;
+  min-height: 4.3125rem;
+  padding: 0.3125rem 0.25rem 0.4375rem 0.3125rem;
   border: 1px solid #e9ecf2;
   background: #394152;
   color: #fff;
